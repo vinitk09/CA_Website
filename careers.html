@@ -42,7 +42,7 @@
               About <i class="ri-arrow-down-s-line"></i>
             </button>
             <div class="nav-dropdown-menu">
-              <a href="index.html#about">About Us</a>
+              <a href="about.html">About Us</a>
               <a href="teams.html">Our Team</a>
             </div>
           </div>
@@ -70,7 +70,7 @@
       <i class="ri-close-line"></i>
     </button>
     <a href="index.html#home" class="dl"><i class="ri-home-4-line"></i>Home</a>
-    <a href="index.html#about" class="dl"><i class="ri-information-line"></i>About Us</a>
+    <a href="about.html" class="dl"><i class="ri-information-line"></i>About Us</a>
     <a href="teams.html" class="dl dl-sub"><i class="ri-group-line"></i>Our Team</a>
     <a href="index.html#core-values" class="dl"><i class="ri-shield-star-line"></i>Core Values</a>
     <a href="index.html#services" class="dl"><i class="ri-briefcase-line"></i>Our Services</a>
@@ -409,7 +409,11 @@
 
     document.querySelectorAll("[data-scroll-articleship-experiences]").forEach((button) => {
       button.addEventListener("click", () => {
-        document.getElementById("articleshipExperiences")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const target = document.getElementById("articleshipExperiences");
+        if (!target) return;
+        const navHeight = document.getElementById("nav")?.offsetHeight || 0;
+        const top = target.getBoundingClientRect().top + window.scrollY - navHeight - 16;
+        window.scrollTo({ top, behavior: "smooth" });
       });
     });
 

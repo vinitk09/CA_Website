@@ -172,8 +172,25 @@
       welcomeModal.setAttribute("aria-hidden", open ? "false" : "true");
     };
 
+    // Show the welcome notice only once per visit (browser session),
+    // not on every reload or return to the home page.
+    const WELCOME_SEEN_KEY = "skma-welcome-seen";
+    let welcomeAlreadySeen = false;
+    try {
+      welcomeAlreadySeen = sessionStorage.getItem(WELCOME_SEEN_KEY) === "1";
+    } catch (e) {
+      welcomeAlreadySeen = false;
+    }
+
     if (welcomeModal) {
-      requestAnimationFrame(() => setWelcomeModalState(true));
+      if (!welcomeAlreadySeen) {
+        requestAnimationFrame(() => setWelcomeModalState(true));
+        try {
+          sessionStorage.setItem(WELCOME_SEEN_KEY, "1");
+        } catch (e) {
+          /* storage unavailable: notice simply shows each load */
+        }
+      }
 
       welcomeCloseBtns.forEach((btn) => {
         btn.addEventListener("click", () => setWelcomeModalState(false));

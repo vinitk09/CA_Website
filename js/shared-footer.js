@@ -55,7 +55,7 @@
           <ul>
             <li><a href="${sectionLink("#home")}">Home</a></li>
             <li><a href="${sectionLink("#core-values")}">Core Values</a></li>
-            <li><a href="${sectionLink("#about")}">About Us</a></li>
+            <li><a href="about.html">About Us</a></li>
             <li><a href="${sectionLink("#services")}">Our Services</a></li>
             <li><a href="${sectionLink("#whatwedo")}">What We Do</a></li>
             <li><a href="careers.html">Careers</a></li>

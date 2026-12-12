@@ -965,6 +965,24 @@
       color: #1a2e45 !important;
     }
 
+    /* Dropdown items: underline starts at the text start, matches label length */
+    #nav .nav-dropdown-menu a::after,
+    #nav .nav-links .nav-dropdown-menu a:first-child::after {
+      display: none !important;
+    }
+
+    #nav .nav-dropdown-menu a {
+      text-decoration: underline !important;
+      text-decoration-color: transparent !important;
+      text-decoration-thickness: 2px !important;
+      text-underline-offset: 6px !important;
+    }
+
+    #nav .nav-dropdown-menu a:hover,
+    #nav .nav-dropdown-menu a.active {
+      text-decoration-color: #d4a017 !important;
+    }
+
     #nav .nav-cta {
       flex: 0 0 auto !important;
       display: flex !important;
@@ -1275,7 +1293,7 @@
             About <i class="ri-arrow-down-s-line"></i>
           </button>
           <div class="nav-dropdown-menu">
-            <a href="index.html#about">About Us</a>
+            <a href="about.html">About Us</a>
             <a href="teams.html">Our Team</a>
           </div>
         </div>
@@ -1303,7 +1321,7 @@
     <i class="ri-close-line"></i>
   </button>
   <a href="index.html#home" class="dl"><i class="ri-home-4-line"></i>Home</a>
-  <a href="index.html#about" class="dl"><i class="ri-information-line"></i>About Us</a>
+  <a href="about.html" class="dl"><i class="ri-information-line"></i>About Us</a>
   <a href="teams.html" class="dl dl-sub"><i class="ri-group-line"></i>Our Team</a>
   <a href="index.html#core-values" class="dl"><i class="ri-shield-star-line"></i>Core Values</a>
   <a href="index.html#services" class="dl"><i class="ri-briefcase-line"></i>Our Services</a>
