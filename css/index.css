@@ -3645,10 +3645,7 @@
       position: relative;
       isolation: isolate;
       overflow: hidden;
-      background:
-        linear-gradient(120deg, rgba(23, 88, 137, 0.08) 0 1px, transparent 1px 100%),
-        linear-gradient(135deg, #fbf6ef 0%, #f5ede1 52%, #eef6fa 100%);
-      background-size: 64px 64px, auto;
+      background: #E8F1F8;
     }
 
     #core-values::before,
@@ -6596,9 +6593,18 @@
     }
 
     #locations {
-      background: linear-gradient(180deg, #fbf3e8 0%, #f6ead8 100%);
-      border-top: 1px solid rgba(212, 160, 23, 0.06);
-      border-bottom: 1px solid rgba(212, 160, 23, 0.05);
+      background: #0B2545;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #locations .heading {
+      color: #fff;
+    }
+
+    #locations .heading em {
+      color: var(--gold2);
+      -webkit-text-fill-color: currentColor;
     }
 
     .location-item {
@@ -8322,6 +8328,28 @@
   border-bottom: 1px solid rgba(13, 27, 42, 0.18);
 }
 
+.articleship-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.articleship-head-row .careers-title {
+  margin: 0;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.articleship-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
 .articleship-slider {
   position: relative;
   display: grid;
@@ -8809,6 +8837,17 @@ body.career-modal-open {
 .career-fieldset,
 .career-consent {
   grid-column: 1 / -1;
+}
+
+#careerReviewModal .career-modal-panel--form {
+  width: min(560px, 100%);
+  max-height: none;
+  overflow: visible;
+}
+
+#careerReviewModal .career-application-form {
+  overflow-y: visible;
+  padding: 18px 28px 24px;
 }
 
 .career-field input,

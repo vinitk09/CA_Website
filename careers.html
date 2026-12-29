@@ -148,7 +148,12 @@
         </section>
 
         <section class="careers-block articleship-experiences-block" id="articleshipExperiences">
-          <h2 class="careers-title">Articleship / Employee / Trainee Experiences</h2>
+          <div class="articleship-head-row">
+            <h2 class="careers-title">Articleship / Employee / Trainee Experiences</h2>
+            <button type="button" class="careers-btn" id="openReviewModalBtn">
+              <i class="ri-edit-line" aria-hidden="true"></i> Write a Review
+            </button>
+          </div>
           <div class="articleship-slider" aria-label="Articleship experiences slider">
             <button class="articleship-slider-btn articleship-slider-btn--prev" type="button" aria-label="Previous experience">
               <i class="ri-arrow-left-s-line"></i>
@@ -267,6 +272,40 @@
     </div>
   </div>
 
+  <div class="career-modal" id="careerReviewModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="careerReviewTitle">
+    <div class="career-modal-panel career-modal-panel--form" role="document">
+      <button class="career-modal-close" type="button" data-close-career-modal aria-label="Close review form">
+        <i class="ri-close-line"></i>
+      </button>
+      <div class="career-modal-head">
+        <span class="career-modal-kicker">Share Your Experience</span>
+        <h2 id="careerReviewTitle">Write a Review</h2>
+      </div>
+      <form id="careerReviewForm" class="career-application-form" novalidate>
+        <p class="career-required-note"><span>*</span> Required fields</p>
+        <div class="career-form-grid">
+          <div class="career-field career-field--wide">
+            <label for="reviewName">Name <span class="required-star" aria-hidden="true">*</span></label>
+            <input type="text" id="reviewName" name="name" placeholder="Enter your name" required />
+          </div>
+          <div class="career-field career-field--wide">
+            <label for="reviewText">Your Experience <span class="required-star" aria-hidden="true">*</span></label>
+            <textarea id="reviewText" name="text" rows="4" placeholder="Share your experience with the firm..." required></textarea>
+          </div>
+          <div class="career-field career-field--wide">
+            <label for="reviewImage">Profile Image (Optional)</label>
+            <input type="file" id="reviewImage" name="image" accept="image/*" />
+          </div>
+        </div>
+        <div class="career-form-actions">
+          <button type="button" class="careers-btn careers-btn--ghost" data-close-career-modal>Cancel</button>
+          <button type="submit" class="careers-btn">Submit Review</button>
+        </div>
+        <div class="career-form-status" id="careerReviewStatus" role="status"></div>
+      </form>
+    </div>
+  </div>
+
     <footer data-shared-footer></footer>
 
   <a class="site-whatsapp" href="https://wa.me/917979732876" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
@@ -346,7 +385,7 @@
     const careerBackToJobs = document.getElementById("careerBackToJobs");
     const articleshipSlider = document.querySelector(".articleship-slider");
     const articleshipTrack = document.querySelector(".articleship-slider-track");
-    const articleshipCards = Array.from(document.querySelectorAll(".articleship-card"));
+    let articleshipCards = Array.from(document.querySelectorAll(".articleship-card"));
     const articleshipPrev = document.querySelector(".articleship-slider-btn--prev");
     const articleshipNext = document.querySelector(".articleship-slider-btn--next");
     let careerJobs = [];
@@ -818,6 +857,131 @@
         submitButton.disabled = false;
       }
     });
+
+    const careerReviewModal = document.getElementById("careerReviewModal");
+    const openReviewModalBtn = document.getElementById("openReviewModalBtn");
+    const careerReviewForm = document.getElementById("careerReviewForm");
+    const careerReviewStatus = document.getElementById("careerReviewStatus");
+
+    const getReviewInitials = (name = "") => {
+      const parts = String(name).trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "R";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    };
+
+    const loadApprovedReviews = async () => {
+      if (!articleshipTrack) return;
+      try {
+        const res = await fetch(`${CAREER_API_BASE}/careers/reviews`);
+        const payload = await res.json().catch(() => ({}));
+        const items = Array.isArray(payload?.data) ? payload.data : [];
+        if (!items.length) return;
+
+        items.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "articleship-card";
+
+          const head = document.createElement("div");
+          head.className = "articleship-card-head";
+
+          const avatar = document.createElement("div");
+          avatar.className = "articleship-avatar";
+          if (item.image) {
+            const img = document.createElement("img");
+            img.src = item.image;
+            img.alt = item.name || "Reviewer";
+            avatar.appendChild(img);
+          } else {
+            avatar.textContent = getReviewInitials(item.name);
+          }
+
+          const title = document.createElement("h3");
+          const year = item.createdAt ? new Date(item.createdAt).getFullYear() : "";
+          title.textContent = year ? `${item.name} | ${year}` : item.name;
+
+          head.appendChild(avatar);
+          head.appendChild(title);
+
+          const body = document.createElement("p");
+          body.textContent = item.text || "";
+
+          const readMore = document.createElement("a");
+          readMore.href = "#articleshipExperiences";
+          readMore.textContent = "Read More";
+
+          card.appendChild(head);
+          card.appendChild(body);
+          card.appendChild(readMore);
+          articleshipTrack.prepend(card);
+        });
+
+        articleshipCards = Array.from(document.querySelectorAll(".articleship-card"));
+        articleshipIndex = 0;
+        updateArticleshipSlider();
+      } catch (e) {
+        // Keep default static experience cards if API is unreachable
+      }
+    };
+
+    loadApprovedReviews();
+
+    if (openReviewModalBtn && careerReviewModal) {
+      openReviewModalBtn.addEventListener("click", () => {
+        if (careerReviewStatus) {
+          careerReviewStatus.textContent = "";
+          careerReviewStatus.className = "career-form-status";
+        }
+        openCareerModal(careerReviewModal);
+      });
+    }
+
+    if (careerReviewForm) {
+      careerReviewForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!careerReviewForm.checkValidity()) {
+          careerReviewForm.reportValidity();
+          return;
+        }
+        const submitBtn = careerReviewForm.querySelector("button[type='submit']");
+        const nameInput = document.getElementById("reviewName");
+        const textInput = document.getElementById("reviewText");
+        const imageInput = document.getElementById("reviewImage");
+
+        submitBtn.disabled = true;
+        careerReviewStatus.textContent = "Submitting your review...";
+        careerReviewStatus.className = "career-form-status";
+
+        try {
+          const fd = new FormData();
+          fd.append("name", nameInput.value.trim());
+          fd.append("text", textInput.value.trim());
+          if (imageInput?.files?.[0]) {
+            fd.append("image", imageInput.files[0]);
+          }
+
+          const res = await fetch(`${CAREER_API_BASE}/careers/reviews`, {
+            method: "POST",
+            body: fd,
+          });
+          const payload = await res.json().catch(() => ({}));
+          if (!res.ok || payload.success === false) {
+            throw new Error(payload.message || "Could not submit review.");
+          }
+
+          careerReviewForm.reset();
+          careerReviewStatus.textContent =
+            "Thank you! Your review has been submitted and will appear once approved by the admin.";
+          careerReviewStatus.className = "career-form-status career-form-status--success";
+        } catch (err) {
+          careerReviewStatus.textContent =
+            err.message || "Could not submit review. Please try again.";
+          careerReviewStatus.className = "career-form-status career-form-status--error";
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    }
   </script>
   <script>
     document.querySelectorAll(".footer-year").forEach((el) => {
