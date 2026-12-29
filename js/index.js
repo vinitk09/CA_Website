@@ -207,6 +207,122 @@
       });
     }
 
+    const externalLinkModal = document.getElementById("externalLinkModal");
+    const externalLinkTarget = document.getElementById("externalLinkTarget");
+    const externalLinkProceed = document.getElementById("externalLinkProceed");
+    const externalLinkCloseBtns = document.querySelectorAll("[data-ext-close]");
+    let pendingExternalUrl = "";
+
+    const setExternalLinkModalState = (open, url = "") => {
+      if (!externalLinkModal) return;
+      if (open && url) {
+        pendingExternalUrl = url;
+        if (externalLinkTarget) externalLinkTarget.textContent = url;
+      } else if (!open) {
+        pendingExternalUrl = "";
+      }
+      externalLinkModal.classList.toggle("open", open);
+      externalLinkModal.setAttribute("aria-hidden", open ? "false" : "true");
+    };
+
+    if (externalLinkModal) {
+      document.querySelectorAll("#importantLinksPanel a[target='_blank']").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          setExternalLinkModalState(true, link.href);
+        });
+      });
+
+      if (externalLinkProceed) {
+        externalLinkProceed.addEventListener("click", () => {
+          const url = pendingExternalUrl;
+          setExternalLinkModalState(false);
+          if (url) window.open(url, "_blank", "noopener,noreferrer");
+        });
+      }
+
+      externalLinkCloseBtns.forEach((btn) => {
+        btn.addEventListener("click", () => setExternalLinkModalState(false));
+      });
+
+      externalLinkModal.addEventListener("click", (e) => {
+        if (e.target === externalLinkModal) setExternalLinkModalState(false);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && externalLinkModal.classList.contains("open")) {
+          setExternalLinkModalState(false);
+        }
+      });
+    }
+
+    const newsletterModal = document.getElementById("newsletterModal");
+    const newsletterOpenBtns = document.querySelectorAll("[data-newsletter-open]");
+    const newsletterCloseBtns = document.querySelectorAll("[data-newsletter-close]");
+    const newsletterForm = document.getElementById("newsletterPopupForm");
+    const newsletterOk = document.getElementById("newsletterPopupOk");
+    const NEWSLETTER_SEEN_KEY = "skma-newsletter-popup-seen";
+
+    const setNewsletterModalState = (open) => {
+      if (!newsletterModal) return;
+      newsletterModal.classList.toggle("open", open);
+      newsletterModal.setAttribute("aria-hidden", open ? "false" : "true");
+    };
+
+    if (newsletterModal) {
+      let newsletterSeen = false;
+      try {
+        newsletterSeen = localStorage.getItem(NEWSLETTER_SEEN_KEY) === "1";
+      } catch (e) {
+        newsletterSeen = false;
+      }
+
+      if (!newsletterSeen) {
+        setTimeout(() => {
+          setNewsletterModalState(true);
+          try {
+            localStorage.setItem(NEWSLETTER_SEEN_KEY, "1");
+          } catch (e) {
+            /* ignore storage errors */
+          }
+        }, 60000);
+      }
+
+      newsletterCloseBtns.forEach((btn) => {
+        btn.addEventListener("click", () => setNewsletterModalState(false));
+      });
+
+      newsletterOpenBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (newsletterForm) newsletterForm.hidden = false;
+          if (newsletterOk) newsletterOk.hidden = true;
+          setNewsletterModalState(true);
+        });
+      });
+
+      newsletterModal.addEventListener("click", (e) => {
+        if (e.target === newsletterModal) setNewsletterModalState(false);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && newsletterModal.classList.contains("open")) {
+          setNewsletterModalState(false);
+        }
+      });
+
+      if (newsletterForm) {
+        newsletterForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!newsletterForm.checkValidity()) {
+            newsletterForm.reportValidity();
+            return;
+          }
+          newsletterForm.hidden = true;
+          if (newsletterOk) newsletterOk.hidden = false;
+        });
+      }
+    }
+
     const factsheetModal = document.getElementById("factsheetModal");
     const factsheetOpenBtns = document.querySelectorAll("[data-factsheet-open]");
     const factsheetCloseBtns = document.querySelectorAll("[data-factsheet-close]");

@@ -29,7 +29,6 @@
           <div class="nav-brand-text">
             <div class="nav-brand-sub">S K Mishra &amp; Associates</div>
             <div class="nav-brand-caption">Chartered Accountants</div>
-            <div class="nav-brand-tagline">Building Trust. Enabling Growth.</div>
           </div>
         </a>
 
@@ -53,7 +52,7 @@
 
         <div class="nav-cta">
           <a href="index.html#contact" class="btn btn-teal u-style-1 nav-consult-btn">
-            <i class="ri-mail-send-line"></i> Get in Touch
+            <i class="ri-mail-send-line"></i> Contact Us
           </a>
         </div>
 
@@ -79,7 +78,7 @@
     <a href="knowledge-centre.html" class="dl active"><i class="ri-book-open-line"></i>Knowledge Centre</a>
     <div class="nav-drawer-cta">
       <a href="index.html#contact" class="btn btn-teal dl u-style-2">
-        <i class="ri-mail-send-line u-style-3"></i> Get in Touch
+        <i class="ri-mail-send-line u-style-3"></i> Contact Us
       </a>
     </div>
   </div>
@@ -332,6 +331,7 @@
     <i class="ri-whatsapp-line"></i>
   </a>
 
+  <script src="js/config.js"></script>
   <script>
     const dot = document.getElementById("cursor-dot");
     const ring = document.getElementById("cursor-ring");
@@ -389,8 +389,10 @@
       if (window.innerWidth > 1240) closeNav();
     });
 
-    const topicButtons = Array.from(document.querySelectorAll(".knowledge-topic"));
-    const topicPanels = Array.from(document.querySelectorAll(".knowledge-panel"));
+    const topicListEl = document.querySelector(".knowledge-topic-list");
+    const articleStageEl = document.querySelector(".knowledge-article-stage");
+    let topicButtons = Array.from(document.querySelectorAll(".knowledge-topic"));
+    let topicPanels = Array.from(document.querySelectorAll(".knowledge-panel"));
     const modal = document.getElementById("knowledgeModal");
     const modalTitle = document.getElementById("knowledgeModalTitle");
     const modalMeta = document.getElementById("knowledgeModalMeta");
@@ -468,9 +470,14 @@
       updateActiveKnowledgeOverflow();
     }
 
-    topicButtons.forEach((button) => {
-      button.addEventListener("click", () => showTopic(button.dataset.topic));
-    });
+    if (topicListEl) {
+      topicListEl.addEventListener("click", (event) => {
+        const button = event.target.closest(".knowledge-topic");
+        if (button && button.dataset.topic) {
+          showTopic(button.dataset.topic);
+        }
+      });
+    }
 
     function closeKnowledgeModal() {
       if (!modal) return;
@@ -495,6 +502,113 @@
     else updateActiveKnowledgeOverflow();
 
     window.addEventListener("resize", updateActiveKnowledgeOverflow);
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function extractKnowledgeItems(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (Array.isArray(payload?.data)) return payload.data;
+      if (Array.isArray(payload?.knowledgeCenter)) return payload.knowledgeCenter;
+      if (Array.isArray(payload?.knowledgeItems)) return payload.knowledgeItems;
+      if (Array.isArray(payload?.resources)) return payload.resources;
+      return [];
+    }
+
+    function formatKnowledgeDate(value) {
+      if (!value) return "Update";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "Update";
+      return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function resolvePdfUrl(rawUrl, apiBaseUrl) {
+      if (!rawUrl) return "";
+      const url = String(rawUrl).trim();
+      if (!url) return "";
+      if (/^(https?:|data:|blob:)/i.test(url)) return url;
+      return `${apiBaseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+    }
+
+    async function loadKnowledgeFromApi() {
+      if (!topicListEl || !articleStageEl) return;
+
+      const apiBaseUrl = (window.CA_FRONTEND_CONFIG?.API_BASE_URL || "http://localhost:5000").replace(/\/+$/, "");
+
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/knowledge-center`, {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (!response.ok) return;
+
+        const payload = await response.json();
+        const items = extractKnowledgeItems(payload);
+        if (!items.length) return;
+
+        topicListEl.innerHTML = "";
+        articleStageEl.innerHTML = "";
+
+        items.forEach((item, index) => {
+          const slug = String(item?._id || item?.id || `knowledge-${index + 1}`);
+          const heading = item?.heading || item?.title || item?.name || `Knowledge Update ${index + 1}`;
+          const detailContent = item?.detailContent || item?.content || item?.description || "";
+          const pdfUrl = resolvePdfUrl(item?.pdf || item?.pdfUrl || item?.file || item?.fileUrl || "", apiBaseUrl);
+          const pdfName = item?.pdfName || item?.fileName || item?.documentName || "Download PDF";
+          const rawDate = item?.createdAt || item?.updatedAt || item?.publishAt || "";
+          const dateLabel = formatKnowledgeDate(rawDate);
+
+          const button = document.createElement("button");
+          button.className = `knowledge-topic${index === 0 ? " active" : ""}`;
+          button.type = "button";
+          button.dataset.topic = slug;
+          button.innerHTML = `<h5><i class="ri-menu-line"></i>${escapeHtml(heading)}</h5>`;
+          topicListEl.appendChild(button);
+
+          const paragraphs = String(detailContent)
+            .split(/\n+/)
+            .map((line) => line.trim())
+            .filter(Boolean)
+            .map((line) => `<p>${escapeHtml(line)}</p>`)
+            .join("");
+
+          const pdfHtml = pdfUrl
+            ? `<div style="margin-top: 18px;"><a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(pdfName)}" class="btn btn-teal"><i class="ri-file-pdf-2-line"></i> ${escapeHtml(pdfName)}</a></div>`
+            : "";
+
+          const panel = document.createElement("article");
+          panel.className = `knowledge-panel${index === 0 ? " active" : ""}`;
+          panel.dataset.topicPanel = slug;
+          panel.innerHTML = `
+            <div class="knowledge-panel-meta"><span>Knowledge Centre</span><time datetime="${escapeHtml(rawDate)}">${escapeHtml(dateLabel)}</time></div>
+            <h2>${escapeHtml(heading)}</h2>
+            <div class="knowledge-full-content">
+              ${paragraphs || "<p>No details available.</p>"}
+              ${pdfHtml}
+            </div>
+          `;
+          articleStageEl.appendChild(panel);
+        });
+
+        topicButtons = Array.from(document.querySelectorAll(".knowledge-topic"));
+        topicPanels = Array.from(document.querySelectorAll(".knowledge-panel"));
+        topicPanels.forEach(setupKnowledgeOverflow);
+
+        const currentHash = window.location.hash.replace("#", "");
+        const hasHashMatch = currentHash && topicPanels.some((p) => p.dataset.topicPanel === currentHash);
+        showTopic(hasHashMatch ? currentHash : topicPanels[0]?.dataset.topicPanel, false);
+      } catch {
+        // Keep hardcoded fallback content when API is unreachable
+      }
+    }
+
+    loadKnowledgeFromApi();
   </script>
   <script>
     document.querySelectorAll(".footer-year").forEach((el) => {

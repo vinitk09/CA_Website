@@ -47,7 +47,7 @@
             <a href="tel:7979732876"><i class="ri-phone-line"></i> 7979732876</a>
           </div>
           <p class="f-brand-desc">
-            Building trust through excellence since 1999. A full-service CA firm with PAN-India presence and partner-led engagements.
+            Established in 1999, S K Mishra &amp; Associates is a firm of Chartered Accountants with professional practice across audit, taxation, advisory and compliance services.
           </p>
         </div>
         <div class="f-col">
@@ -60,7 +60,7 @@
             <li><a href="${sectionLink("#whatwedo")}">What We Do</a></li>
             <li><a href="careers.html">Careers</a></li>
             <li><a href="knowledge-centre.html">Knowledge Centre</a></li>
-            <li><a href="${sectionLink("#achievements")}">Our Achievements</a></li>
+            <li><a href="${sectionLink("#achievements")}">Firm at a Glance</a></li>
             <li><a href="${sectionLink("#links")}">Important Links</a></li>
             <li><a href="privacy.html">Privacy Policy</a></li>
             <li><a href="terms.html">Terms &amp; Conditions</a></li>

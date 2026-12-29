@@ -833,7 +833,7 @@
       border-radius: 0 !important;
       background: transparent !important;
       font-family: inherit !important;
-      font-size: 14px !important;
+      font-size: 12.5px !important;
       font-weight: 700 !important;
       letter-spacing: 0 !important;
       line-height: 1.2 !important;
@@ -952,7 +952,7 @@
       border-radius: 2px !important;
     }
 
-    @media (max-width: 1500px) {
+    @media (max-width: 1024px) {
       #nav .nav-links,
       #nav .nav-cta {
         display: none !important;
@@ -1061,7 +1061,7 @@
 
     .nav-drawer .dl-sub {
       padding-left: 20px !important;
-      font-size: 14px !important;
+      font-size: 12.5px !important;
     }
 
     .nav-drawer-cta {
@@ -1087,10 +1087,10 @@
 
 .site-whatsapp {
   position: fixed;
-  right: 24px;
-  bottom: 22px;
-  width: 52px;
-  height: 52px;
+  right: 28px;
+  bottom: 16px;
+  width: 66px;
+  height: 66px;
   z-index: 1200;
   display: inline-flex;
   align-items: center;
@@ -1099,7 +1099,7 @@
   border-radius: 50%;
   background: #25d366;
   color: #fff;
-  font-size: 30px;
+  font-size: 38px;
   box-shadow: 0 8px 24px rgba(17, 24, 39, 0.22);
   text-decoration: none;
   transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
@@ -1114,11 +1114,11 @@
 
 @media (max-width: 640px) {
   .site-whatsapp {
-    right: 18px;
-    bottom: 18px;
-    width: 48px;
-    height: 48px;
-    font-size: 28px;
+    right: 12px;
+    bottom: 14px;
+    width: 56px;
+    height: 56px;
+    font-size: 32px;
   }
 }
 
@@ -1181,7 +1181,7 @@
       }
 
       #nav .nav-brand-sub {
-        font-size: 14px !important;
+        font-size: 12.5px !important;
       }
 
       #nav .nav-brand-caption {
@@ -1211,7 +1211,6 @@
         <div class="nav-brand-text">
           <div class="nav-brand-sub">S K Mishra &amp; Associates</div>
           <div class="nav-brand-caption">Chartered Accountants</div>
-          <div class="nav-brand-tagline">Building Trust. Enabling Growth.</div>
         </div>
       </a>
 
@@ -1235,7 +1234,7 @@
 
       <div class="nav-cta">
         <a href="index.html#contact" class="btn btn-teal u-style-1 nav-consult-btn">
-          <i class="ri-mail-send-line"></i> Get in Touch
+          <i class="ri-mail-send-line"></i> Contact Us
         </a>
       </div>
 
@@ -1261,7 +1260,7 @@
   <a href="knowledge-centre.html" class="dl"><i class="ri-book-open-line"></i>Knowledge Centre</a>
   <div class="nav-drawer-cta">
     <a href="index.html#contact" class="btn btn-teal dl u-style-2">
-      <i class="ri-mail-send-line u-style-3"></i> Get in Touch
+      <i class="ri-mail-send-line u-style-3"></i> Contact Us
     </a>
   </div>
 </div>
@@ -1466,7 +1465,83 @@
         );
       }
     </script>
+  <script src="js/config.js"></script>
   <script src="js/shared-footer.js"></script>
+  <script>
+    (function loadTeamsFromApi() {
+      const grid = document.querySelector(".team-grid");
+      if (!grid) return;
+
+      const apiBaseUrl = (window.CA_FRONTEND_CONFIG?.API_BASE_URL || "http://localhost:5000").replace(/\/+$/, "");
+
+      function escapeHtml(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function resolveImageUrl(rawUrl) {
+        if (!rawUrl) return "assets/logo.png";
+        const url = String(rawUrl).trim();
+        if (!url) return "assets/logo.png";
+        if (/^(https?:|data:|blob:)/i.test(url)) return url;
+        return `${apiBaseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+      }
+
+      function getOrderValue(member) {
+        const parsed = Number(member?.displayOrder);
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+      }
+
+      fetch(`${apiBaseUrl}/api/teams`, { method: "GET" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload) => {
+          const items = Array.isArray(payload)
+            ? payload
+            : Array.isArray(payload?.data)
+              ? payload.data
+              : Array.isArray(payload?.teams)
+                ? payload.teams
+                : [];
+          if (!items.length) return;
+
+          const sorted = [...items].sort((a, b) => {
+            const orderA = getOrderValue(a);
+            const orderB = getOrderValue(b);
+            if (orderA > 0 && orderB > 0 && orderA !== orderB) return orderA - orderB;
+            if (orderA > 0 && orderB === 0) return -1;
+            if (orderA === 0 && orderB > 0) return 1;
+            return new Date(b?.createdAt || 0).getTime() - new Date(a?.createdAt || 0).getTime();
+          });
+
+          grid.innerHTML = sorted
+            .map((member, index) => {
+              const name = escapeHtml(member?.name || "Team Member");
+              const designation = escapeHtml(member?.designation || member?.role || "");
+              const image = escapeHtml(resolveImageUrl(member?.image || member?.imageUrl || member?.photo));
+              const delayClass = `d${(index % 8) + 1}`;
+              return `
+                <div class="team-card sr on ${delayClass}">
+                  <figure>
+                    <img src="${image}" alt="${name}">
+                    <div class="team-overlay">
+                      <div class="team-name">${name}</div>
+                      ${designation ? `<div style="font-size:12px;opacity:.9;margin-top:2px;">${designation}</div>` : ""}
+                    </div>
+                  </figure>
+                </div>
+              `;
+            })
+            .join("");
+        })
+        .catch(() => {
+          // Keep hardcoded fallback team cards when API is unreachable
+        });
+    })();
+  </script>
 </body>
 </html>
 
