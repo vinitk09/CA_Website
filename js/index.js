@@ -311,14 +311,40 @@
       });
 
       if (newsletterForm) {
-        newsletterForm.addEventListener("submit", (e) => {
+        newsletterForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           if (!newsletterForm.checkValidity()) {
             newsletterForm.reportValidity();
             return;
           }
-          newsletterForm.hidden = true;
-          if (newsletterOk) newsletterOk.hidden = false;
+
+          const submitBtn = newsletterForm.querySelector(".newsletter-submit");
+          const fullName = document.getElementById("nlFullName")?.value.trim() || "";
+          const email = document.getElementById("nlEmail")?.value.trim() || "";
+          const company = document.getElementById("nlCompany")?.value.trim() || "";
+          const designation = document.getElementById("nlDesignation")?.value.trim() || "";
+          const consent = Boolean(document.getElementById("nlConsent")?.checked);
+          const apiBase = window.CA_FRONTEND_CONFIG?.API_BASE_URL || "http://localhost:5000";
+
+          if (submitBtn) submitBtn.disabled = true;
+          try {
+            const response = await fetch(`${apiBase}/api/newsletter`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ fullName, email, company, designation, consent }),
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok || payload.success === false) {
+              throw new Error(payload.message || "Subscription failed.");
+            }
+            newsletterForm.reset();
+            newsletterForm.hidden = true;
+            if (newsletterOk) newsletterOk.hidden = false;
+          } catch (err) {
+            alert(err.message || "Unable to subscribe right now. Please try again.");
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
         });
       }
     }
